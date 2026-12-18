@@ -19,3 +19,6 @@ Meilleur score observé 15 503. La borne supérieure théorique grossière est d
 
 L'édition autonome a été servie localement puis testée avec le réseau coupé après le chargement. La politique du Chromium distant interdit la navigation file://. Safari, Firefox, appareils physiques et écoute humaine restent à vérifier.
 La dernière exécution complète atteint 66,7 ms au 95e centile. La fluidité varie donc selon la charge.
+
+## Bubu et Dudu
+Chromium, 10 formats. Contrôle du changement de pose à 250 ms après le record sur 24 rebonds, contrôle de l'absence de danse à score quotidien égal, inspection du bilan sur 360 × 800 et 844 × 390. Médiane et P95 locaux de 16,7 ms sur la fenêtre mesurée.

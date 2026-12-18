@@ -144,6 +144,13 @@ function schedule() {
   const play = mode === 'play'
   while (next < now + .1) {
     const i = tick % 8
+    if(mode==='dance'){
+      const n=[76,81,76,81,78,0,74,0,76,81,76,81,83,0,81,0][tick%16]
+      if(n)bell(song,next,n,.18,.21)
+      if(i%2===0)voice(song,next,'sine',148,54,.22,.17)
+      if(i===2||i===6)voice(song,next,'air',2400,920,.14,.12)
+      tick=(tick+1)%16;next+=.25;continue
+    }
     const [bass, ...chord] = chords[Math.floor(tick / 8)]
     const t = next
     if (i === 0 || i === 4) {

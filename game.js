@@ -1,5 +1,5 @@
 import {scenery} from './scenery.js'
-import {fox,chick} from './duo.js'
+import {bubu,dudu,celebration} from './duo.js'
 import {start,step,Hz,limit} from './physics.js'
 import {mix,sound,unlock,track} from './audio.js'
 import {translator} from './i18n.js'
@@ -26,7 +26,7 @@ try{
 const save=()=>{try{localStorage.cloudKick=JSON.stringify(s)}catch{offline=true}}
 const volume=()=>mix(+s.sound,s.music,s.fx)
 const date=()=>new Date().toISOString().slice(0,10)
-let tr,mode='home',daily=false,g,previous,newGear,w,h,last=0,bank=0,t=0,pressed=false,flash='',ttl=0,particles=[],record=false
+let tr,mode='home',daily=false,g,previous,newGear,w,h,last=0,bank=0,t=0,pressed=false,flash='',ttl=0,particles=[],record=false,danceStart=0
 const levels=[0,2,5,10],rank=()=>levels.filter(n=>n<=s.max).length-1
 const best=()=>daily?(s.date===date()?s.today:0):s.top[0]||0
 const button=(k,label=tr(k),cls='')=>`<button data-id="${k}" aria-label="${tr(k)??label}" class="${cls}">${label}</button>`
@@ -35,7 +35,7 @@ const row=(...a)=>'<div class="row">'+a.join('')+'</div>'
 const primary=k=>button(k,icon('play')+tr(k),'primary')
 function show(m){
  pressed=false;mode=m;tr=translator(s.lang);document.documentElement.lang=s.lang
- track(['play','pause','end'].includes(m)?m:'home',g?.combo||0)
+ track(m==='end'&&record?'dance':['play','pause','end'].includes(m)?m:'home',g?.combo||0)
  const gear=tr('gear').split(',')
  const panel=body=>'<div class="veil"><section class="panel">'+body+'</section></div>'
  const heading=k=>'<h2>'+tr(k)+'</h2>'
@@ -54,7 +54,8 @@ function show(m){
  else if(m==='stats')ui.innerHTML=panel(heading(m)+tr('games')+' '+s.games+' · '+tr('combo')+' ×'+s.max+
  '<p>'+tr('best')+' · '+tr('daily')+' '+(s.date===date()?s.today:0)+'</p>'+s.top.map((v,i)=>'#'+(i+1)+'  '+v).join('　')+
  heading('kit')+gear.map((name,i)=>i<=rank()?button('gear'+i,(s.gear===i?'✓ ':'')+name):'<p>'+name+' · '+tr('combo')+' ×'+levels[i]+'</p>').join('')+'<br>'+back)
- else if(m==='end')ui.innerHTML=panel(heading(g.n===limit?'win':record?'record':'end')+
+ else if(m==='end')ui.innerHTML=panel(heading(record?'record':g.n===limit?'win':'end')+
+ (record?'<canvas id="dance" width="640" height="270" aria-label="Bubu & Dudu"></canvas><div class="chant">♪ Dudi Dudi Dam Dam ♪</div>':'')+
  `<div class="gold">${g.score}</div>${tr('best')} ${best()} (${g.score>=previous?'+':''}${g.score-previous})<p>${Math.floor(g.x)} m + ${g.bonus} pts · ${tr('combo')} ×${g.max}</p>
  <small>${daily?g.day+' UTC · ':''}${g.n===limit?tr('win'):tr('loss')} ${newGear? ' · '+tr('unlock')+' '+gear[s.gear]:''}</small><p>${primary('retry')}</p>${row(back,button('share'))}${offline?tr('local'):''}`)
 }
@@ -71,7 +72,7 @@ function finish(){
  if(newGear)s.gear=rank()
  if(daily){s.date=g.day;s.today=Math.max(previous,g.score)}
  else s.top=[...s.top,g.score].sort((a,b)=>b-a).slice(0,5)
- save();show('end');sound(newGear?'unlock':'end')
+ record=g.score>previous;danceStart=t;save();show('end');sound(record?'record':newGear?'unlock':'end')
 }
 ui.oninput=e=>{s[e.target.dataset.key]=+e.target.value;volume();save()}
 ui.onclick=async e=>{
@@ -123,13 +124,13 @@ function draw(dt){
  const playing=['play','pause','end'].includes(mode), ground=h*.76, size=Math.min(h*.245,w*.46),a=s.motion?0:t
  const X=playing?g.x:0
  scenery(c,w,h,a,X)
- const launchX=w*.5+size*.46, progress=Math.min(1,X/26)
+ const launchX=w*.5+size*.485, progress=Math.min(1,X/26)
  const x=launchX+(w*.34-launchX)*progress
- const r=size*(.29-.07*progress)
+ const r=size*(.49-.25*progress)
  const y=ground-r-(playing?g.height*h*.54:0)
  const shadow=(x,r)=>{c.fillStyle='#15394b55';c.beginPath();c.ellipse(x,ground,r,r*.18,0,0,7);c.fill()}
- const f=w*.5-size*.32-X*h*.01125
- if(f>-size){shadow(f,size*.47);fox(c,f,ground,size,a,playing?Math.max(0,1-X/15):0,s.gear)}
+ const f=w*.5-size*.485-X*h*.01125
+ if(f>-size){shadow(f,size*.47);bubu(c,f,ground,size,a,playing?Math.max(0,1-X/15):0,s.gear)}
  shadow(x,r*.92)
  if(playing){
  if(!s.motion){
@@ -151,7 +152,8 @@ function draw(dt){
  }
  particles=particles.filter(p=>p.life>0)
  }
- chick(c,x,y,r*2,a,playing&&!s.motion?Math.PI*2*g.time/(Hz*g.duration):0,playing&&!s.motion?Math.max(0,1-g.time/15):0)
+ dudu(c,x,y,r*2,a,playing&&!s.motion?Math.PI*2*g.time/(Hz*g.duration):0,playing&&!s.motion?Math.max(0,1-g.time/15):0,playing)
+ if(mode==='end'&&record)celebration(ui.querySelector('#dance'),s.motion?0:t-danceStart,s.impact&&!s.motion)
  if(mode!=='play')return
  put('#score',g.score+' · '+Math.floor(X)+' m')
  put('#life','♥'.repeat(g.life)+' '+g.n+'/'+limit)
