@@ -63,6 +63,11 @@ for i in range(24):
  if i==15:snap('advanced')
  if i==21:snap('intense')
 snap('win')
+assert p.locator('#dance').count()==1
+pose=p.evaluate('document.querySelector("#dance").toDataURL()')
+advance(250)
+assert pose!=p.evaluate('document.querySelector("#dance").toDataURL()')
+snap('dance')
 assert p.evaluate('JSON.parse(localStorage.cloudKick).max')==24
 click('home')
 advance(40)
@@ -74,6 +79,9 @@ for i in range(10):
  click('play')
  advance(7500)
  assert p.locator('[data-id=retry]').count()==1
+ if i==0:
+  click("retry")
+  advance(7500)
  click('home')
 p.evaluate("localStorage.cloudKick='{'")
 p.reload()

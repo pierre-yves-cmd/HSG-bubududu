@@ -2,7 +2,7 @@
 
 [![Cloud Kick](docs/screens/1280.png)](https://pierre-yves-cmd.github.io/HSG-bubududu/)
 
-Une renarde, un poussin et 24 rebonds pour battre votre record. [Adresse GitHub Pages prévue](https://pierre-yves-cmd.github.io/HSG-bubududu/).
+Bubu, Dudu et 24 rebonds pour battre votre record. [Adresse GitHub Pages prévue](https://pierre-yves-cmd.github.io/HSG-bubududu/).
 
 ## Prendre son envol
 
@@ -26,9 +26,9 @@ Depuis le dossier parent du clone, lancer `python -m http.server 8080` puis ouvr
 - scenery.js et duo.js dessinent le monde et les personnages. audio.js synthétise musique et bruitages via Web Audio.
 - i18n.js regroupe les traductions. Voir le [carnet de conception](docs/design.md) et AGENTS.md.
 
-Pour publier, sélectionner Settings → Pages → Deploy from a branch → main → / (root). Vérifier le déploiement puis exécuter le test navigateur avec l’adresse Pages. Tous les chemins du jeu sont relatifs.
+Pour publier, sélectionner Settings → Pages → Deploy from a branch → gh-pages → / (root). Vérifier le déploiement puis exécuter le test navigateur avec l’adresse Pages. Tous les chemins du jeu sont relatifs.
 
-Illustrations, personnages et sons originaux créés pour Cloud Kick. Police Titan One de Rodrigo Fuenzalida, [SIL Open Font License](OFL.txt). Aucun service externe en jeu.
+Bubu et Dudu sont des personnages de Huang Xiao B. Adaptation vectorielle à partir de la capture fournie. Danse interprétée à partir des poses de « Dudi Dudi Dam Dam », accompagnement instrumental original. Police Titan One de Rodrigo Fuenzalida, [SIL Open Font License](OFL.txt). Aucun service externe en jeu.
 
 ## Édition autonome
 [Télécharger Cloud-Kick.html](https://raw.githubusercontent.com/pierre-yves-cmd/HSG-bubududu/main/Cloud-Kick.html) puis ouvrir le fichier avec un navigateur moderne. Pour le régénérer, lancer `python tests/portable.py`. Le stockage local des fichiers ouverts sur disque dépend du navigateur.
