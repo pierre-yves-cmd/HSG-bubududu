@@ -29,12 +29,12 @@ const date=()=>new Date().toISOString().slice(0,10)
 let tr,mode='home',daily=false,g,previous,newGear,w,h,last=0,bank=0,t=0,pressed=false,flash='',ttl=0,particles=[],record=false
 const levels=[0,2,5,10],rank=()=>levels.filter(n=>n<=s.max).length-1
 const best=()=>daily?(s.date===date()?s.today:0):s.top[0]||0
-const button=(k,label=tr(k),cls='')=>`<button data-id="${k}" aria-label="${tr(k)}" class="${cls}">${label}</button>`
+const button=(k,label=tr(k),cls='')=>`<button data-id="${k}" aria-label="${tr(k)??label}" class="${cls}">${label}</button>`
 const circle=k=>button(k,icon(k==='sound'&&!s.sound?'mute':k),'icon')
 const row=(...a)=>'<div class="row">'+a.join('')+'</div>'
 const primary=k=>button(k,icon('play')+tr(k),'primary')
 function show(m){
- mode=m;tr=translator(s.lang);document.documentElement.lang=s.lang
+ pressed=false;mode=m;tr=translator(s.lang);document.documentElement.lang=s.lang
  track(['play','pause','end'].includes(m)?m:'home',g?.combo||0)
  const gear=tr('gear').split(',')
  const panel=body=>'<div class="veil"><section class="panel">'+body+'</section></div>'
@@ -108,7 +108,8 @@ onresize=()=>{
  w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;c.setTransform(d,0,0,d,0,0)
 }
 function tick(){
- const event=step(g,pressed);pressed=false
+ const wasLocked=g.lock;const event=step(g,pressed);pressed=false
+ if(!wasLocked&&g.lock)sound('click')
  if(event){
  sound(event);track('play',g.combo)
  flash=tr(event)+(g.combo?' ×'+g.combo:'');ttl=.8
@@ -132,7 +133,13 @@ function draw(dt){
  shadow(x,r*.92)
  if(playing){
  if(!s.motion){
- c.fillStyle='#fff9'
+ c.fillStyle=g.combo>=5&&s.impact?'#ffcd26':'#fff9'
+ if(g.combo>=5&&s.impact){
+ for(let i=0;i<16;i++){
+ const x0=w*((i*.373-X*.005)%1+1)%w,y0=h*(.12+i*.037)
+ c.fillRect(x0,y0,(1+i%4)*r*.85,3)
+ }
+}
  for(let i=1;i<=6;i++){
  const u=(g.time-i*3)/(Hz*g.duration)
  if(u<0)continue
@@ -148,9 +155,9 @@ function draw(dt){
  if(mode!=='play')return
  put('#score',g.score+' · '+Math.floor(X)+' m')
  put('#life','♥'.repeat(g.life)+' '+g.n+'/'+limit)
- put('.toast',ttl>0?flash:daily?tr('daily'):'')
+ put('.toast',ttl>0?flash:g.combo?tr('combo')+' ×'+g.combo:daily?tr('daily'):'')
  const u=g.time/Hz/g.duration
- const hint=g.lock?tr(g.lock==='early'?'early':'locked'):u<.5?tr(g.n?'late':'hint'):g.left<=.4?tr('now'):tr('wait')
+ const hint=g.lock?tr(g.lock==='early'?'early':'locked'):u<.5?tr(g.n===1?'zones':g.n?'late':'hint'):g.left<=.4?tr('now'):tr('wait')
  put('.prompt',hint)
  const width=Math.min(w*.8,h*.68),left=(w-width)/2,top=h*.81
  function bar(x,y,width,height,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,width,height,9);c.fill()}
@@ -159,6 +166,9 @@ function draw(dt){
  const span=g.duration*.5
  bar(left+width*(1-.4/span),top,width*.4/span,16,'#48dc9c')
  bar(left+width*(1-g.window/span),top,width*g.window/span,16,'#ffc125')
+ if(g.left<=.4&&!g.lock){
+ c.beginPath();c.arc(x,y,r*1.22,0,Math.PI*2);c.strokeStyle=g.left<=g.window?'#ffe328':'#46ffad';c.lineWidth=5;c.stroke()
+ }
  const cursor=left+width*Math.max(0,2*u-1)
  bar(cursor-8,top-9,16,34,'#172e51');bar(cursor-4,top-5,8,26,'#ff6560')
 }
