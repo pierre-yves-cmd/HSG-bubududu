@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import sys
 url=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8080/HSG-bubududu/'
 pw=sync_playwright().start()
-b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+b=pw.chromium.launch(executable_path=None if __import__('os').getenv('CI_BROWSER') else '/usr/bin/chromium',args=['--no-sandbox'])
 p=b.new_page(locale='fr-FR',has_touch=True)
 errors=[]
 p.on('pageerror',lambda e: errors.append(str(e)))
